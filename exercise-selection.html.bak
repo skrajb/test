@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Select Exercise</title>
+<meta charset="utf-8">
+<style>
+body{
+  background:#f3f5f7;
+  font-family: Arial;
+  padding:30px;
+}
+.box{
+  width:350px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+}
+select,button{
+  width:100%;
+  padding:12px;
+  font-size:16px;
+  margin-top:12px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+button{
+  background:#00295f;
+  color:white;
+  cursor:pointer;
+}
+button:hover{
+  opacity:0.95;
+}
+h2{text-align:center;color:#00295f}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Select Exercise</h2>
+
+  <label>Select Language:</label>
+  <select id="lang">
+    <option value="eng">English</option>
+    <option value="pbi">Punjabi</option>
+  </select>
+
+  <label>Select Exercise:</label>
+  <select id="exid">
+    <option value="1">Exercise 1</option>
+    <option value="2">Exercise 2</option>
+    <option value="3">Exercise 3</option>
+  </select>
+
+  <button onclick="startTest()">Start Test</button>
+</div>
+
+<script>
+function startTest(){
+  const lang = document.getElementById("lang").value;
+  const id = document.getElementById("exid").value;
+
+  window.location.href = "testpage.html?lang=" + lang + "&id=" + id;
+}
+</script>
+
+</body>
+</html>

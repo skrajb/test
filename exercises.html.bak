@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Exercises</title>
+<meta charset="utf-8">
+<style>
+body{
+  font-family: Arial;
+  padding:20px;
+  background:#f3f5f7;
+}
+.ex-block{
+  padding:15px;
+  background:white;
+  border-radius:8px;
+  margin-bottom:12px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+h2{color:#00295f}
+</style>
+</head>
+<body>
+
+<h2>English Exercises</h2>
+
+<div class="eng-ex ex-block" data-id="1">
+  This is sample English Exercise 1. Replace with your real typing paragraph. This text is just for testing the typing interface and practice.
+</div>
+
+<div class="eng-ex ex-block" data-id="2">
+  This is sample English Exercise 2. You can insert long paragraphs for real mock tests. This also supports full scoring.
+</div>
+
+<div class="eng-ex ex-block" data-id="3">
+  English Exercise 3. Add as much text as you want to this typing exercise.
+</div>
+
+
+<h2>Punjabi Exercises</h2>
+
+<div class="pbi-ex ex-block" data-id="1">
+  ਇਹ ਪੰਜਾਬੀ ਅਭਿਆਸ 1 ਹੈ। ਤੁਸੀਂ ਇਸ ਨੂੰ ਆਪਣੀ ਮਰਜ਼ੀ ਅਨੁਸਾਰ ਬਦਲ ਸਕਦੇ ਹੋ। ਇਹ ਪੰਜਾਬੀ ਮੌਕ ਟੈਸਟ ਲਈ ਨਮੂਨਾ ਪੈਰਾਗ੍ਰਾਫ ਹੈ।
+</div>
+
+<div class="pbi-ex ex-block" data-id="2">
+  ਇਹ ਪੰਜਾਬੀ ਅਭਿਆਸ 2 ਹੈ। ਇਸ ਵਿੱਚ ਤੁਸੀਂ ਲੰਬਾ ਪੈਰਾਗ੍ਰਾਫ ਲਿਖ ਸਕਦੇ ਹੋ ਅਤੇ ਅੱਛੀ ਤਰ੍ਹਾਂ ਪ੍ਰੈਕਟਿਸ ਕਰ ਸਕਦੇ ਹੋ।
+</div>
+
+<div class="pbi-ex ex-block" data-id="3">
+  ਇਹ ਪੰਜਾਬੀ ਅਭਿਆਸ 3 ਹੈ। ਟਾਈਪਿੰਗ ਲਈ ਤੁਸੀਂ ਇਸ ਵਿੱਚ ਕੋਈ ਵੀ ਲੰਮਾ ਪੈਰਾਗ੍ਰਾਫ ਐਡ ਕਰ ਸਕਦੇ ਹੋ।
+</div>
+
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smartech Education - Typing Test</title>
+
+<style>
+  :root{
+    --brand:#00295f;
+    --accent:#FFE3CD;
+    --panel:#FFFAAE;
+    --muted:#dee6f3;
+  }
+  html,body{height:100%;margin:0;font-family:'Bookman Old Style', serif;background:#f3f5f7;color:#111}
+  .container{width:90%;max-width:1100px;margin:28px auto;background:white;padding:25px;box-shadow:0 4px 20px rgba(0,0,0,0.08);border-radius:10px}
+  header.site-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  header.site-header .logo{height:72px}
+  nav{background:var(--brand);padding:10px 18px;border-radius:6px}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center}
+  nav ul li{margin-right:16px}
+  nav ul li a{color:white;font-weight:bold;text-decoration:none;font-size:15px}
+  nav ul li a:hover{opacity:.9}
+  .test-section{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+  #test-area{display:flex;flex-direction:column;gap:12px}
+  .reference-outer{background:var(--panel);padding:14px;border-radius:8px;border:1px solid #e0d3a8}
+  .paragraph{font-size:20px;line-height:38px;color:#111;height:170px;overflow:auto;padding-right:8px}
+  .typing-input{width:100%;min-height:120px;font-size:24px;padding:10px;border:2px solid #563d64;border-radius:8px;resize:none;outline:none}
+  .controls{display:flex;justify-content:flex-end;gap:8px}
+  .primary-btn{background:var(--brand);color:#fff;border:none;padding:10px 14px;border-radius:6px;cursor:pointer;font-weight:700}
+  .primary-btn:hover{opacity:.95}
+  #timer{font-weight:bold;color:var(--brand);font-size:16px;text-align:center}
+  #current-chunk{font-size:14px;color:#333;text-align:center;padding:4px}
+  .results-panel{margin-top:12px;padding:10px;border-radius:8px;border:1px solid #e6e6e6;background:#fbfbff}
+  table.results{width:100%;border-collapse:collapse}
+  table.results td, table.results th{padding:6px;border-bottom:1px dashed #eee}
+  #error-highlight{margin-top:10px;padding:10px;border-radius:6px;background:#fff}
+  .correct{color:green}
+  .wrong{color:#c62828}
+  .given{color:#777}
+  .extra{color:gray;text-decoration:line-through}
+  .missing{background:yellow;color:#111;padding:2px;border-radius:2px}
+  .popup{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.4)}
+  .popup-inner{background:white;padding:18px;border-radius:8px;min-width:220px;text-align:center}
+  @media(max-width:780px){
+    .paragraph{font-size:18px;line-height:34px;height:150px}
+    .typing-input{font-size:20px}
+  }
+</style>
+</head>
+
+<body style="user-select:none;">
+
+<div class="container">
+
+  <header class="site-header">
+    <img src="Smartech Educatation Computer Centre3.png" alt="Smartech" class="logo">
+    <div style="flex:1">
+      <h2 style="margin:0;color:var(--brand)">Smartech Education - Typing Mock Test</h2>
+      <div style="color:#666;font-size:13px">Clean modern typing test — Punjabi / English supported</div>
+    </div>
+    <img src="Typing Boy.png" height="80" alt="Typing Boy">
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="exercise-selection.html">Exercises</a></li>
+      <li><a href="english_tutor.html">Speed Test</a></li>
+      <li><a href="engtutor.html">English Typing Tutor</a></li>
+      <li><a href="pbitutor.html">Punjabi Typing Tutor</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div id="user-info" style="text-align:center;margin:16px 0">
+    <input id="userName" placeholder="Enter your name (Eng/Pbi)" style="padding:10px;width:260px;border:1px solid var(--brand);border-radius:6px;margin-right:8px">
+    <input id="userRefNo" placeholder="Enter reference number" style="padding:10px;width:180px;border:1px solid var(--brand);border-radius:6px">
+  </div>
+
+  <section class="test-section">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div id="timer">Time: 10:00</div>
+      <div id="current-chunk">Current Chunk - 1 / 1</div>
+    </div>
+
+    <div id="test-area">
+      <div id="reference-text" class="reference-outer">
+        <div id="paragraph" class="paragraph">Loading text...</div>
+      </div>
+
+      <textarea id="typing-input" class="typing-input" placeholder="Start typing here..." spellcheck="false"></textarea>
+
+      <div class="controls">
+        <button id="prev-chunk" class="primary-btn" style="background:#6b6b6b">Prev Chunk</button>
+        <button id="next-chunk" class="primary-btn" style="background:#6b6b6b">Next Chunk</button>
+        <button id="submit-btn" class="primary-btn">Submit Test</button>
+      </div>
+
+      <div class="results-panel" id="results-panel" style="display:none">
+        <h3 style="margin:4px 0 10px 0;color:var(--brand)">Results</h3>
+        <table class="results">
+          <tbody>
+            <tr><td>Gross Characters</td><td id="gross-characters-value">0</td></tr>
+            <tr><td>Wrong / Extra / Skipped Words</td><td id="wrong-extra-words-value">0</td></tr>
+            <tr><td>Space Errors</td><td id="space-errors-value">0</td></tr>
+            <tr><td>Error Characters</td><td id="error-characters-value">0</td></tr>
+            <tr><td>Net Characters</td><td id="net-characters-value">0</td></tr>
+            <tr><td>Gross Speed (chars/min)</td><td id="gross-speed-value">0</td></tr>
+            <tr><td>Time Taken</td><td id="time-spent-value">0s</td></tr>
+            <tr><td>Accuracy</td><td id="accuracy-percentage-value">0%</td></tr>
+            <tr><td>Backspace Count</td><td id="backspace-count-value">0</td></tr>
+            <tr><td>Result</td><td id="result-value">-</td></tr>
+          </tbody>
+        </table>
+
+        <div id="error-highlight"></div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- Popups -->
+<div id="time-over-popup" class="popup" style="display:none">
+  <div class="popup-inner">
+    <p>Time is over. View results?</p>
+    <div style="margin-top:10px">
+      <button id="popup-ok-btn" class="primary-btn">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="no-input-popup" class="popup" style="display:none">
+  <div class="popup-inner">
+    <p>No typed input detected.</p>
+    <div style="margin-top:10px">
+      <button id="no-input-ok-btn" class="primary-btn">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+
+  // CONFIG
+  const TEST_SECONDS = 10 * 60; 
+  let chunks = [];
+  let currentChunkIndex = 0;
+  let timerInterval = null;
+  let timeLeft = TEST_SECONDS;
+  let hasStarted = false;
+  let backspaceCount = 0;
+  let lastValue = "";
+  let startTimestamp = null;
+  let typedLog = "";
+
+  const paragraphDiv = document.getElementById("paragraph");
+  const typingInput = document.getElementById("typing-input");
+  const timerDiv = document.getElementById("timer");
+  const curChunkDiv = document.getElementById("current-chunk");
+  const resultsPanel = document.getElementById("results-panel");
+  const errorHighlight = document.getElementById("error-highlight");
+
+  document.addEventListener('paste', e => e.preventDefault());
+  document.addEventListener('copy', e => e.preventDefault());
+  document.addEventListener('cut', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V')) e.preventDefault();
+  });
+
+  // -----------------------------------------
+  // 🎯 Load English or Punjabi exercise
+  // -----------------------------------------
+  async function loadExerciseFromHTML() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const lang = params.get("lang") || "eng";
+      const id   = params.get("id") || "1";
+
+      const res = await fetch("exercises.html");
+      const html = await res.text();
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, "text/html");
+
+      const selector = lang === "pbi"
+        ? `.pbi-ex[data-id="${id}"]`
+        : `.eng-ex[data-id="${id}"]`;
+
+      const block = doc.querySelector(selector);
+
+      if (!block) {
+        paragraphDiv.textContent = "Exercise not found!";
+        return;
+      }
+
+      let txt = block.innerText
+        .replace(/\r\n/g," ")
+        .replace(/\n/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+
+      makeTenChunks(txt);
+
+    } catch (err) {
+      console.error(err);
+      paragraphDiv.textContent = "Failed loading exercise.";
+    }
+  }
+
+  // -----------------------------------------
+  // 🎯 Split into 10 equal chunks
+  // -----------------------------------------
+  function makeTenChunks(fullText){
+    const words = fullText.split(" ").filter(Boolean);
+    const total = words.length;
+    const chunkSize = Math.ceil(total / 10);
+
+    chunks = [];
+    for (let i = 0; i < total; i += chunkSize) {
+      chunks.push(words.slice(i, i + chunkSize).join(" "));
+    }
+
+    currentChunkIndex = 0;
+    renderChunk();
+  }
+
+  // -----------------------------------------
+  // 🎯 Show current chunk
+  // -----------------------------------------
+  function renderChunk() {
+    const text = chunks[currentChunkIndex] || "";
+    const html = text.split(' ')
+      .map((w, idx) => `<span id="text${idx}">${escapeHtml(w)}</span>`)
+      .join(' ');
+
+    paragraphDiv.innerHTML = html;
+    curChunkDiv.innerHTML = `<center>Current Chunk - ${currentChunkIndex+1} / ${chunks.length}</center>`;
+
+    typingInput.value = "";
+    typedLog = "";
+    lastValue = "";
+    hasStarted = false;
+    timeLeft = TEST_SECONDS;
+    updateTimerDisplay(timeLeft);
+    resultsPanel.style.display = 'none';
+    errorHighlight.innerHTML = '';
+    backspaceCount = 0;
+    startTimestamp = null;
+  }
+
+  // Escape HTML
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m=>(
+      { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]
+    ));
+  }
+
+  // -----------------------------------------
+  // Timer
+  // -----------------------------------------
+  function updateTimerDisplay(sec){
+    const mm = Math.floor(sec/60);
+    const ss = sec % 60;
+    timerDiv.textContent =
+      `Time: ${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  }
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay(timeLeft);
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        showTimeOverPopup();
+      }
+    }, 1000);
+  }
+
+  function showTimeOverPopup(){
+    document.getElementById('time-over-popup').style.display = 'flex';
+  }
+
+  document.getElementById('popup-ok-btn').addEventListener('click', () => {
+    document.getElementById('time-over-popup').style.display = 'none';
+    computeAndShowResults();
+  });
+
+  document.getElementById('no-input-ok-btn').addEventListener('click', () => {
+    document.getElementById('no-input-popup').style.display = 'none';
+  });
+
+  document.getElementById('next-chunk').addEventListener('click', () => {
+    if (currentChunkIndex < chunks.length-1) currentChunkIndex++;
+    renderChunk();
+  });
+
+  document.getElementById('prev-chunk').addEventListener('click', () => {
+    if (currentChunkIndex > 0) currentChunkIndex--;
+    renderChunk();
+  });
+
+  document.getElementById('submit-btn').addEventListener('click', () => {
+    if (!typingInput.value.trim()) {
+      document.getElementById('no-input-popup').style.display = 'flex';
+      return;
+    }
+    computeAndShowResults();
+  });
+
+  typingInput.addEventListener('keydown', (e) => {
+    if (!hasStarted && e.key.length === 1) {
+      hasStarted = true;
+      startTimestamp = Date.now();
+      startTimer();
+    }
+    if (e.key === 'Backspace') backspaceCount++;
+    if (e.key === 'Tab') e.preventDefault();
+  });
+
+  // --------------------------------------------------------
+  // 🔥 Full highlight engine (unchanged to keep your system)
+  // --------------------------------------------------------
+  function highlightErrorsWithCounts(defaultWords, typedWords, originalInput) {
+    let highlightedParagraph = "";
+    let defaultIndex = 0;
+    let typedIndex = 0;
+    let inputIndex = 0;
+
+    let wrongExtraSkippedWords = 0;
+    let spaceErrors = 0;
+    let errorCharacters = 0;
+
+    while (defaultIndex < defaultWords.length && typedIndex < typedWords.length) {
+
+      let currentTypedWord = typedWords[typedIndex];
+      let currentDefaultWord = defaultWords[defaultIndex];
+
+      function highlightErrorsWithCounts(defaultWords, typedWords, originalInput) {
+    let highlightedParagraph = "";
+    let defaultIndex = 0;
+    let typedIndex = 0;
+    let inputIndex = 0;
+
+    let wrongExtraSkippedWords = 0;
+    let spaceErrors = 0;
+    let errorCharacters = 0;
+
+    originalInput = originalInput || "";
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+        ));
+    }
+
+    while (defaultIndex < defaultWords.length && typedIndex < typedWords.length) {
+        let currentTypedWord = typedWords[typedIndex];
+        let currentDefaultWord = defaultWords[defaultIndex];
+
+        // Missing word (typed two words merged)
+        if (currentTypedWord.replace(/[^\w]/g, "") ===
+            (currentDefaultWord + (defaultWords[defaultIndex + 1] || "")).replace(/[^\w]/g, "")) {
+
+            highlightedParagraph += `<span class='wrong'>${escapeHtml(currentTypedWord)}</span> `;
+            wrongExtraSkippedWords++;
+            defaultIndex += 2;
+            typedIndex++;
+            continue;
+        }
+
+        // Extra typed word
+        if (typedIndex < typedWords.length - 1 &&
+            typedWords[typedIndex + 1] &&
+            typedWords[typedIndex + 1] === currentDefaultWord) {
+
+            highlightedParagraph += `<span class='extra'>${escapeHtml(currentTypedWord)}</span> `;
+            wrongExtraSkippedWords++;
+            typedIndex++;
+            continue;
+        }
+
+        // Word mismatch (wrong spelling)
+        if (currentTypedWord !== currentDefaultWord) {
+            let mismatchIndex = -1;
+            for (let k = 0; k < Math.min(currentTypedWord.length, currentDefaultWord.length); k++) {
+                if (currentTypedWord[k] !== currentDefaultWord[k]) {
+                    mismatchIndex = k;
+                    break;
+                }
+            }
+
+            let typedDisplay = "";
+            for (let k = 0; k < currentTypedWord.length; k++) {
+                if (k === mismatchIndex) {
+                    typedDisplay += `<b>${escapeHtml(currentTypedWord[k])}</b>`;
+                    errorCharacters++;
+                } else {
+                    typedDisplay += escapeHtml(currentTypedWord[k]);
+                }
+            }
+
+            highlightedParagraph += `<span class='wrong'>${typedDisplay}</span> `;
+            wrongExtraSkippedWords++;
+
+            typedIndex++;
+            defaultIndex++;
+            continue;
+        }
+
+        // Word is correct
+        highlightedParagraph += `<span class='correct'>${escapeHtml(currentDefaultWord)}</span> `;
+        typedIndex++;
+        defaultIndex++;
+    }
+
+    // Mark remaining default words as missing
+    while (defaultIndex < defaultWords.length) {
+        highlightedParagraph += `<span class='missing'>${escapeHtml(defaultWords[defaultIndex])}</span> `;
+        wrongExtraSkippedWords++;
+        defaultIndex++;
+    }
+
+    // Mark remaining typed words as extra
+    while (typedIndex < typedWords.length) {
+        highlightedParagraph += `<span class='extra'>${escapeHtml(typedWords[typedIndex])}</span> `;
+        wrongExtraSkippedWords++;
+        typedIndex++;
+    }
+
+    return {
+        html: highlightedParagraph.trim(),
+        counts: {
+            wrongExtraSkippedWords,
+            spaceErrors,
+            errorCharacters
+        }
+    };
+}
+
+
+    return { html: highlightedParagraph.trim(), counts:{wrongExtraSkippedWords, spaceErrors, errorCharacters} };
+  }
+
+  // --------------------------------------------------------
+  // Compute results
+  // --------------------------------------------------------
+  function computeAndShowResults(){
+    clearInterval(timerInterval);
+    const referenceText = (chunks[currentChunkIndex] || "").trim();
+    const typed = typingInput.value.replace(/\s+/g,' ').trim();
+
+    if (!typed) {
+      document.getElementById('no-input-popup').style.display = 'flex';
+      return;
+    }
+
+    const defaultWords = referenceText.split(' ').filter(Boolean);
+    const typedWords = typed.split(' ').filter(Boolean);
+    const originalInput = typingInput.value;
+
+    const { html, counts } = highlightErrorsWithCounts(defaultWords, typedWords, originalInput);
+
+    const grossChars = typed.length;
+    const errorChars = counts.errorCharacters;
+    const netChars = Math.max(0, grossChars - errorChars);
+    const minutesTaken = Math.max(((Date.now() - (startTimestamp || Date.now())) / 60000), 0.001);
+    const grossSpeed = Math.round((grossChars / minutesTaken) * 100) / 100;
+    const accuracy = grossChars ? Math.round(10000 * (netChars / grossChars)) / 100 : 0;
+
+    document.getElementById('gross-characters-value').textContent = grossChars;
+    document.getElementById('wrong-extra-words-value').textContent = counts.wrongExtraSkippedWords;
+    document.getElementById('space-errors-value').textContent = counts.spaceErrors;
+    document.getElementById('error-characters-value').textContent = errorChars;
+    document.getElementById('net-characters-value').textContent = netChars;
+    document.getElementById('gross-speed-value').textContent = grossSpeed;
+    document.getElementById('time-spent-value').textContent = `${Math.floor((Date.now()-startTimestamp)/1000)}s`;
+    document.getElementById('accuracy-percentage-value').textContent = accuracy + '%';
+    document.getElementById('backspace-count-value').textContent = backspaceCount;
+    document.getElementById('result-value').textContent = counts.wrongExtraSkippedWords <= 3 ? 'Pass' : 'Review';
+
+    resultsPanel.style.display = 'block';
+    document.getElementById('error-highlight').innerHTML =
+      `<h4 style="margin:6px 0 8px 0">Highlight</h4>${html}`;
+
+    resultsPanel.scrollIntoView({behavior:'smooth'});
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'PageDown') {
+      e.preventDefault();
+      if (currentChunkIndex < chunks.length-1) {
+        currentChunkIndex++;
+        renderChunk();
+      }
+    }
+    if (e.code === 'PageUp') {
+      e.preventDefault();
+      if (currentChunkIndex > 0) {
+        currentChunkIndex--;
+        renderChunk();
+      }
+    }
+  });
+
+  // Load exercise
+  loadExerciseFromHTML();
+
+})();
+</script>
+
+</body>
+</html>
